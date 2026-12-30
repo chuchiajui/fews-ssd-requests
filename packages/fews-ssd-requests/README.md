@@ -71,7 +71,7 @@ class SsdWebserviceProvider implements WebserviceProvider
   urlForActions (panelId: string, objectId: string, action: ActionClickType, timeZero?: string, options?: ActionOptionType[]): string  getLeftClickAction (panelId: string, objectId: string): Promise<Action>
   getLeftClickActionFromElement (panelId: string, svg: SVGElement): Promise<ElementAction>
   fetchPiRequest (request: string): Promise<TimeSeriesResponse>
-  getCapabilities (excludeGroups: ExcludeGroups = {displayGroups: []}): Promise<Capabilities>
+  getCapabilities (excludeGroups?: ExcludeGroups, options?: GetCapabilitiesOptions): Promise<SsdGetCapabilitiesResponse>
 ```
 
 Provider methods:
@@ -102,8 +102,10 @@ Provider methods:
 * ```fetchPiRequest (request: string): Promise<FewsPiTimeSeriesResponse>```
   - takes a request string (i.e. as given in an Action object)
   - returns the PI timeseries
-* ```getCapabilities (excludeGroups: ExcludeGroups = {displayGroups: []}): Promise<Capabilities>```
+* ```getCapabilities (excludeGroups?: ExcludeGroups, options?: GetCapabilitiesOptions): Promise<SsdGetCapabilitiesResponse>```
   - takes an optional ```ExcludeGroups``` argument to define which display groups to exclude (if ommitted, defaults to using all groups)
+  - pass `{ ssd: "panelName" }` as the optional second argument to request capabilities for a single display panel from the server, e.g. `provider.getCapabilities(undefined, { ssd: "panelName" })`
+  - an omitted or empty `ssd` value requests all panels; group exclusion is still applied to the response
   - returns the SSD capabilities
 
 Utility functions:

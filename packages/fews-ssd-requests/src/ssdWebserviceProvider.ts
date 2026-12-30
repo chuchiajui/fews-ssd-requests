@@ -34,6 +34,11 @@ export interface GetSvgOptions {
   cache?: RequestCache;
 }
 
+export interface GetCapabilitiesOptions {
+  /** Name of an SSD display panel to request from the server. */
+  ssd?: string;
+}
+
 export class SsdWebserviceProvider {
   private readonly _ssdUrl: string;
   private readonly _piUrl: string;
@@ -169,9 +174,13 @@ export class SsdWebserviceProvider {
 
   /**
    * Retrieve the SSD capabilities
+   *
+   * @param excludeGroups Optional display groups to exclude from the response
+   * @param options Optional server-side filters
    */
   public async getCapabilities(
-    excludeGroups?: ExcludeGroups
+    excludeGroups?: ExcludeGroups,
+    options: GetCapabilitiesOptions = {}
   ): Promise<SsdGetCapabilitiesResponse> {
     const excludedGroupsNames: string[] = excludeGroups?.displayGroups.map(
       (group: ExcludeGroupsDisplayName) => {
@@ -179,9 +188,11 @@ export class SsdWebserviceProvider {
       }
     ) || [];
     const parser = new CapabilitiesParsers(excludedGroupsNames);
+    const query = "?request=GetCapabilities&format=application/json" +
+      (options.ssd ? "&ssd=" + encodeURIComponent(options.ssd) : "");
     const result =
       await this.ssdWebservice.getDataWithParser<SsdGetCapabilitiesResponse>(
-        "?request=GetCapabilities&format=application/json",
+        query,
         new RequestOptions(),
         parser
       );
